@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Upload Laptop Usage — DayTracker</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="standalone-page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img class="brand-icon" src="/icons/icon.svg" alt="DayTracker" />
+        <div>
+          <h1 class="page-title">DayTracker Upload</h1>
+          <p class="page-subtitle">Send your daily laptop usage to the server &amp; phone app</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-sm" href="/">Open Dashboard</a>
+        <a class="btn btn-sm btn-ghost" href="/download">Get Phone App</a>
+      </div>
+    </header>
+
+    <div id="standalone-upload-root"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3 class="card-title" style="margin-bottom:8px;">CSV Format Tips</h3>
+      <p class="hint" style="margin:0 0 8px;">
+        Upload any CSV file with columns like <span class="code-pill">date,app_name,category,minutes,note</span>.
+        Multiple days in one CSV are supported automatically! Duration also accepts <span class="code-pill">1h 30m</span>,
+        <span class="code-pill">01:30</span>, or an <span class="code-pill">hours</span> column.
+      </p>
+      <p class="hint" style="margin:0;">
+        If your server uses a <span class="code-pill">SYNC_TOKEN</span>, enter it once on the main app's
+        <strong>Settings</strong> tab and this page will automatically use it.
+      </p>
+    </div>
+  </div>
+
+  <script src="/upload.js"></script>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('dt_theme') || 'dark';
+      const resolved = savedTheme === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+        : savedTheme;
+      document.documentElement.setAttribute('data-theme', resolved);
+      window.DayTrackerUpload.mount(document.getElementById('standalone-upload-root'));
+    })();
+  </script>
+</body>
+</html>

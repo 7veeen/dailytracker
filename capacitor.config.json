@@ -1,0 +1,13 @@
+{
+  "appId": "com.daytracker.app",
+  "appName": "DayTracker",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

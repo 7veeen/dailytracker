@@ -1,0 +1,25 @@
+{
+  "days": [
+    {
+      "date": "2026-12-24",
+      "notes": "Focused coding day with clean sync tests",
+      "entries": [
+        { "appName": "VS Code", "category": "Work", "minutes": 190, "note": "Built API endpoints and charts" },
+        { "appName": "Chrome", "category": "Browser", "minutes": 75, "note": "Docs & testing" },
+        { "appName": "Notion", "category": "Study", "minutes": 50, "note": "Architecture notes" },
+        { "appName": "Teams", "category": "Communication", "minutes": 40, "note": "Daily standup" },
+        { "appName": "YouTube", "category": "Media", "minutes": 30, "note": "Tech talks" }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "notes": "Solid database cleanup and documentation",
+      "entries": [
+        { "appName": "VS Code", "category": "Work", "minutes": 160, "note": "Refactored DB layer" },
+        { "appName": "Obsidian", "category": "Study", "minutes": 85, "note": "SQLite notes" },
+        { "appName": "Chrome", "category": "Browser", "minutes": 60, "note": "Research" },
+        { "appName": "Spotify", "category": "Media", "minutes": 55, "note": "Focus music" }
+      ]
+    }
+  ]
+}

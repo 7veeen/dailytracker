@@ -1,0 +1,27 @@
+{
+  "name": "daytracker",
+  "version": "1.0.0",
+  "description": "Self-hosted daily laptop usage tracker with a mobile-first PWA & Android APK companion app and live sync.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "cap:init": "npm install @capacitor/core @capacitor/cli @capacitor/android",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "keywords": [
+    "daytracker",
+    "screen-time",
+    "laptop-usage",
+    "pwa",
+    "android-apk",
+    "capacitor",
+    "sqlite"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "DayTracker — Laptop Usage Sync",
+  "short_name": "DayTracker",
+  "description": "Track your daily laptop usage on the web and view live updates directly in your phone app.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Upload Today's Usage",
+      "short_name": "Upload",
+      "description": "Enter or upload today's laptop usage details",
+      "url": "/upload"
+    },
+    {
+      "name": "Download APK",
+      "short_name": "Get APK",
+      "description": "Download Android app or install PWA",
+      "url": "/download"
+    }
+  ]
+}

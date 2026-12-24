@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Database & local runtime data
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.json
+
+# Built APKs (keep folder readme if present)
+downloads/*.apk
+
+# Capacitor generated Android build artifacts (uncomment android/ if you don't want to commit it)
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.env

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Get DayTracker Phone App</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="standalone-page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img class="brand-icon" src="/icons/icon.svg" alt="DayTracker" />
+        <div>
+          <h1 class="page-title">Get the Phone App</h1>
+          <p class="page-subtitle">Direct Android APK download &amp; instant PWA install</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-sm" href="/">Open Dashboard</a>
+        <a class="btn btn-sm btn-ghost" href="/upload">Upload Usage</a>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <!-- Option 1: APK -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Option 1: Android APK File</h2>
+            <div class="card-subtitle">Download &amp; install directly as an Android app</div>
+          </div>
+          <span class="badge" id="apk-badge">Checking...</span>
+        </div>
+        <div id="apk-area">
+          <p class="hint">Checking if <span class="code-pill">downloads/daytracker.apk</span> is available on this server...</p>
+        </div>
+      </div>
+
+      <!-- Option 2: PWA -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Option 2: Instant Install (PWA)</h2>
+            <div class="card-subtitle">Works right now on Android &amp; iPhone — no build needed</div>
+          </div>
+          <span class="badge" style="color:var(--success);">Ready Now</span>
+        </div>
+        <ol class="step-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <div>Open this server URL in <strong>Chrome (Android)</strong> or <strong>Safari (iPhone)</strong> on your phone.</div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <div>Tap the browser menu (<span class="code-pill">&#8942;</span> or Share) and choose <strong>Add to Home Screen</strong> / <strong>Install App</strong>.</div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">3</span>
+            <div>Launch <strong>DayTracker</strong> from your home screen — fullscreen, app icon, offline cache &amp; live sync!</div>
+          </li>
+        </ol>
+        <div style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-dl-install">Install App Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:8px;">Wi-Fi Phone URLs</h3>
+      <p class="hint" style="margin-top:0;">Make sure your phone and laptop are connected to the same Wi-Fi network, then open:</p>
+      <div id="lan-urls" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('dt_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      document.getElementById('btn-dl-install').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          alert('Open your browser menu and tap "Install app" or "Add to Home Screen".');
+        }
+      });
+
+      fetch('/api/download-info')
+        .then((r) => r.json())
+        .then((data) => {
+          const badge = document.getElementById('apk-badge');
+          const area = document.getElementById('apk-area');
+          if (data.apk && data.apk.available) {
+            const mb = (data.apk.sizeBytes / (1024 * 1024)).toFixed(2);
+            badge.textContent = `Available (${mb} MB)`;
+            badge.style.color = 'var(--success)';
+            area.innerHTML = `
+              <p style="font-size:0.9rem; margin-top:0;">
+                Your compiled Android APK is ready to download and install directly on your phone.
+              </p>
+              <a class="btn btn-success" href="${data.apk.downloadUrl}" download="daytracker.apk">
+                Download daytracker.apk (${mb} MB)
+              </a>
+              <p class="hint" style="margin-top:12px;">
+                After installing, open DayTracker &rarr; <strong>Settings</strong> and set your Server URL (from the Wi-Fi list below or your cloud host).
+              </p>
+            `;
+          } else {
+            badge.textContent = 'Not built yet';
+            area.innerHTML = `
+              <p style="font-size:0.9rem; margin-top:0;">
+                No <span class="code-pill">daytracker.apk</span> file is placed in <span class="code-pill">downloads/</span> yet.
+              </p>
+              <ol class="step-list">
+                <li class="step-item">
+                  <span class="step-num">1</span>
+                  <div>Push this folder to GitHub &mdash; the included <strong>GitHub Actions</strong> workflow builds your <span class="code-pill">.apk</span> automatically in the cloud (no Android Studio needed!).</div>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">2</span>
+                  <div>Or build locally using Capacitor + Android Studio (see <span class="code-pill">README.md</span>).</div>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">3</span>
+                  <div>Copy the built APK to <span class="code-pill">downloads/daytracker.apk</span> and a direct download button will appear here automatically!</div>
+                </li>
+              </ol>
+            `;
+          }
+
+          const lanBox = document.getElementById('lan-urls');
+          const urls = data.lanUrls && data.lanUrls.length ? data.lanUrls : [window.location.origin];
+          lanBox.innerHTML = urls
+            .map(
+              (u) =>
+                `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; background:rgba(148,163,184,0.08); border:1px solid var(--border); flex-wrap:wrap;">
+                  <span class="code-pill">${u}</span>
+                  <a class="btn btn-sm btn-ghost" href="${u}">Open</a>
+                </div>`
+            )
+            .join('');
+        })
+        .catch(() => {
+          document.getElementById('apk-badge').textContent = 'Offline';
+        });
+    })();
+  </script>
+</body>
+</html>
