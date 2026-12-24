@@ -1,0 +1,47 @@
+{
+  "wellbeing": [
+    {
+      "date": "2026-12-24",
+      "sleepMinutes": 455,
+      "bedtime": "23:15",
+      "wakeTime": "06:50",
+      "sleepQuality": 4,
+      "phoneMinutes": 198,
+      "unlocks": 52,
+      "notifications": 84,
+      "steps": 7850,
+      "activeMinutes": 48,
+      "focusMinutes": 90,
+      "mood": "Focused",
+      "notes": "Good sleep and focused morning.",
+      "phoneApps": [
+        { "appName": "WhatsApp", "category": "Communication", "minutes": 44, "opens": 18 },
+        { "appName": "Instagram", "category": "Media", "minutes": 48, "opens": 12 },
+        { "appName": "YouTube", "category": "Media", "minutes": 42, "opens": 5 },
+        { "appName": "Chrome", "category": "Browser", "minutes": 34, "opens": 9 },
+        { "appName": "Spotify", "category": "Media", "minutes": 30, "opens": 4 }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "sleepMinutes": 410,
+      "bedtime": "00:05",
+      "wakeTime": "06:55",
+      "sleepQuality": 3,
+      "phoneMinutes": 235,
+      "unlocks": 64,
+      "notifications": 112,
+      "steps": 6120,
+      "activeMinutes": 35,
+      "focusMinutes": 60,
+      "mood": "Okay",
+      "notes": "Slightly late night; evening walk helped.",
+      "phoneApps": [
+        { "appName": "Instagram", "category": "Media", "minutes": 65, "opens": 16 },
+        { "appName": "WhatsApp", "category": "Communication", "minutes": 52, "opens": 22 },
+        { "appName": "YouTube", "category": "Media", "minutes": 58, "opens": 7 },
+        { "appName": "Chrome", "category": "Browser", "minutes": 38, "opens": 11 }
+      ]
+    }
+  ]
+}

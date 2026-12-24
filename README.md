@@ -2,8 +2,17 @@
 
 DayTracker is a self-hosted daily laptop usage tracker made of **two parts that work together in real time**:
 
-1. **Laptop Upload Webpage** (`/upload`) — once a day, manually enter your apps/hours or drag-and-drop a CSV/JSON file.
-2. **Phone App** (`/` as an installable **PWA** or compiled **Android `.apk`**) — displays your screen time, productivity score, 7-day trend, category donut chart, and app breakdown, updating **live** the moment you submit data from your laptop.
+1. **Upload Page (`/upload` & in-app `Upload` tab)** — share both:
+   - **Phone & Wellbeing** (sleep duration, bedtime/wake time, quality, unlocks, notifications, steps, active/focus minutes, mood, and phone apps from Digital Wellbeing — manual entry OR CSV/JSON export import).
+   - **Laptop Usage** (apps/websites used, categories, durations — manual entry OR CSV/JSON upload).
+2. **Phone App (`/` as an installable PWA or compiled Android `.apk`)** — displays **Sleep vs. Phone vs. Laptop** overview, 7-day trends, category charts, and updates **automatically** whenever the app and webpage are both online.
+
+### Automated Online Sync (App ↔ Webpage)
+
+Both the phone app and the webpage share an automatic sync engine (`public/sync.js`):
+- **Instant push when online** — saving any entry immediately updates the server and broadcasts live over Server-Sent Events (`/api/events`) to all open devices.
+- **Offline queue & auto-retry** — if either side goes offline, updates are saved locally in `dt_sync_queue` and **automatically uploaded** when the device reconnects (`online` event), returns to the foreground (`visibilitychange`), connects to SSE, or every 30 seconds while **Auto-Sync** is enabled.
+- **Live presence indicator** — when both the phone app and webpage are open, the top bar shows `Live • 2 online`.
 
 Everything runs on **zero external npm dependencies** using Node.js 22's built-in `http` server and `node:sqlite` database (`data/daytracker.db`).
 
@@ -284,18 +293,72 @@ See `sample-data/sample-usage.json`. Single-day `{ date, notes, entries: [...] }
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/api/health` | Server status, total days, connected live clients, APK availability |
-| `GET` | `/api/events` | Server-Sent Events (SSE) stream pushing live updates to phones |
-| `GET` | `/api/usage` | List daily logs (`?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=180`) |
-| `GET` | `/api/usage/:date` | Full daily log and app entries for one date |
-| `POST` | `/api/usage` | Create/replace/merge one day's usage *(protected if `SYNC_TOKEN` set)* |
-| `POST` | `/api/usage/bulk` | Upload multiple days at once *(protected if `SYNC_TOKEN` set)* |
-| `DELETE` | `/api/usage/:date` | Delete a day's log *(protected if `SYNC_TOKEN` set)* |
-| `GET` | `/api/stats?days=7` | Trend, streak, category totals, and top apps |
-| `GET` | `/api/export?format=csv\|json` | Download full backup |
-| `POST` | `/api/sample-seed` | Load 5 days of sample data *(protected if `SYNC_TOKEN` set)* |
+| `GET` | `/api/health` | Server status, laptop/wellbeing day counts, live connected devices, APK availability |
+| `GET` | `/api/events` | Server-Sent Events (SSE) stream pushing `usage-updated`, `wellbeing-updated`, and `presence` |
+| `POST` | `/api/sync` | Atomic batch sync endpoint that flushes offline-queued laptop + wellbeing updates |
+| `GET` | `/api/wellbeing` | List daily phone wellbeing & sleep logs (`?from=...&to=...&limit=180`) |
+| `GET` | `/api/wellbeing/:date` | Single day's sleep, activity & phone app breakdown |
+| `POST` | `/api/wellbeing` | Create/merge/replace a wellbeing day *(also ideal for MacroDroid / Tasker webhooks!)* |
+| `POST` | `/api/wellbeing/bulk` | Upload multiple wellbeing days from CSV/JSON |
+| `DELETE` | `/api/wellbeing/:date` | Delete a wellbeing day |
+| `GET` | `/api/wellbeing/stats?days=7` | 7-day sleep/phone/steps trend & averages |
+| `GET` | `/api/usage` | List daily laptop logs (`?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=180`) |
+| `GET` | `/api/usage/:date` | Full daily laptop log and app entries for one date |
+| `POST` | `/api/usage` | Create/replace/merge one day's laptop usage *(protected if `SYNC_TOKEN` set)* |
+| `POST` | `/api/usage/bulk` | Upload multiple laptop days at once *(protected if `SYNC_TOKEN` set)* |
+| `DELETE` | `/api/usage/:date` | Delete a laptop day's log *(protected if `SYNC_TOKEN` set)* |
+| `GET` | `/api/stats?days=7` | Laptop trend, streak, category totals, and top apps |
+| `GET` | `/api/export?format=csv\|json&scope=all\|laptop\|wellbeing` | Download backup |
+| `POST` | `/api/sample-seed` | Load 5 days of sample laptop + wellbeing data *(protected if `SYNC_TOKEN` set)* |
 | `GET` | `/api/download-info` | Metadata for `downloads/daytracker.apk` and LAN Wi-Fi URLs |
 | `GET` | `/download/daytracker.apk` | Direct APK download when present in `downloads/` |
+
+---
+
+## Automatic Android Digital Wellbeing & Sleep Capture
+
+> **Important Android privacy limit:** Web browsers and PWAs are **not allowed** to silently read Android Digital Wellbeing or Sleep data directly. You have three easy options:
+
+### Option 1 — Wellbeing File Import / Quick Entry (Works Now Everywhere)
+Use the **Upload → Phone & Wellbeing** tab on either the webpage or phone app (templates: `sample-data/sample-wellbeing.csv` and `sample-data/sample-wellbeing.json`). Offline entries auto-sync the moment both sides are online.
+
+### Option 2 — Automated Webhook (MacroDroid / Tasker — No Rebuild Needed)
+Schedule a daily HTTP POST once a day from your Android phone to `http://<your-server>/api/wellbeing`:
+
+```json
+{
+  "date": "2026-12-24",
+  "mode": "merge",
+  "source": "webhook",
+  "sleepMinutes": 450,
+  "phoneMinutes": 185,
+  "unlocks": 44,
+  "steps": 7500
+}
+```
+Include header `Authorization: Bearer <SYNC_TOKEN>` if `SYNC_TOKEN` is enabled on the server.
+
+### Option 3 — Native Android Plugin in the `.apk` (`UsageStatsManager`)
+This repo includes [`android-plugin/WellbeingSyncPlugin.java`](android-plugin/WellbeingSyncPlugin.java), which reads today's Android Digital Wellbeing app screen time directly via `UsageStatsManager` (zero extra Gradle dependencies). When building the `.apk` locally with Android Studio:
+
+1. Copy `android-plugin/WellbeingSyncPlugin.java` into:
+   `android/app/src/main/java/com/daytracker/app/WellbeingSyncPlugin.java`
+2. Add the permission inside `android/app/src/main/AndroidManifest.xml` (above `<application>`):
+   ```xml
+   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+   ```
+   *(Ensure `xmlns:tools="http://schemas.android.com/tools"` is on `<manifest>`.)*
+3. Register the plugin inside `MainActivity.java`:
+   ```java
+   @Override
+   public void onCreate(Bundle savedInstanceState) {
+       registerPlugin(WellbeingSyncPlugin.class);
+       super.onCreate(savedInstanceState);
+   }
+   ```
+4. Rebuild the `.apk` and install it. Open **Settings → Grant Usage Access** once — from then on, DayTracker automatically reads today's phone app usage and syncs it whenever the app and webpage are online!
+
+*(For automatic **sleep** and **step** reading inside a native APK, Android requires integrating **Google Health Connect** and requesting `READ_SLEEP` / `READ_STEPS` permissions.)*
 
 ---
 

@@ -48,6 +48,13 @@ function broadcastEvent(eventName, payload) {
   }
 }
 
+function broadcastPresence() {
+  broadcastEvent('presence', {
+    connectedClients: sseClients.size,
+    serverTime: new Date().toISOString(),
+  });
+}
+
 // Keep SSE connections alive through proxies & mobile NAT
 setInterval(() => {
   for (const res of sseClients) {
@@ -291,21 +298,149 @@ function buildSampleLogs() {
   ];
 }
 
+function buildSampleWellbeing() {
+  const pad = (n) => String(n).padStart(2, '0');
+  const formatLocal = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = new Date();
+  const makeDate = (offsetDays) =>
+    formatLocal(new Date(today.getFullYear(), today.getMonth(), today.getDate() - offsetDays));
+
+  return [
+    {
+      date: makeDate(0),
+      sleepMinutes: 455,
+      bedtime: '23:15',
+      wakeTime: '06:50',
+      sleepQuality: 4,
+      phoneMinutes: 198,
+      unlocks: 52,
+      notifications: 84,
+      steps: 7850,
+      activeMinutes: 48,
+      focusMinutes: 90,
+      mood: 'Focused',
+      notes: 'Good sleep; kept phone away during morning deep work.',
+      source: 'sample',
+      phoneApps: [
+        { appName: 'WhatsApp', category: 'Communication', minutes: 44, opens: 18 },
+        { appName: 'Instagram', category: 'Media', minutes: 48, opens: 12 },
+        { appName: 'YouTube', category: 'Media', minutes: 42, opens: 5 },
+        { appName: 'Chrome', category: 'Browser', minutes: 34, opens: 9 },
+        { appName: 'Spotify', category: 'Media', minutes: 30, opens: 4 },
+      ],
+    },
+    {
+      date: makeDate(1),
+      sleepMinutes: 410,
+      bedtime: '00:05',
+      wakeTime: '06:55',
+      sleepQuality: 3,
+      phoneMinutes: 235,
+      unlocks: 64,
+      notifications: 112,
+      steps: 6120,
+      activeMinutes: 35,
+      focusMinutes: 60,
+      mood: 'Okay',
+      notes: 'Slightly late night; evening walk helped.',
+      source: 'sample',
+      phoneApps: [
+        { appName: 'Instagram', category: 'Media', minutes: 65, opens: 16 },
+        { appName: 'WhatsApp', category: 'Communication', minutes: 52, opens: 22 },
+        { appName: 'YouTube', category: 'Media', minutes: 58, opens: 7 },
+        { appName: 'Chrome', category: 'Browser', minutes: 38, opens: 11 },
+        { appName: 'Maps', category: 'Other', minutes: 22, opens: 3 },
+      ],
+    },
+    {
+      date: makeDate(2),
+      sleepMinutes: 480,
+      bedtime: '22:50',
+      wakeTime: '06:50',
+      sleepQuality: 5,
+      phoneMinutes: 162,
+      unlocks: 41,
+      notifications: 68,
+      steps: 9420,
+      activeMinutes: 65,
+      focusMinutes: 120,
+      mood: 'Energized',
+      notes: 'Full 8 hours sleep and strong step count.',
+      source: 'sample',
+      phoneApps: [
+        { appName: 'WhatsApp', category: 'Communication', minutes: 38, opens: 15 },
+        { appName: 'Spotify', category: 'Media', minutes: 44, opens: 5 },
+        { appName: 'Chrome', category: 'Browser', minutes: 32, opens: 8 },
+        { appName: 'Kindle', category: 'Study', minutes: 28, opens: 3 },
+        { appName: 'Instagram', category: 'Media', minutes: 20, opens: 6 },
+      ],
+    },
+    {
+      date: makeDate(3),
+      sleepMinutes: 430,
+      bedtime: '23:40',
+      wakeTime: '06:50',
+      sleepQuality: 4,
+      phoneMinutes: 215,
+      unlocks: 58,
+      notifications: 95,
+      steps: 5400,
+      activeMinutes: 28,
+      focusMinutes: 45,
+      mood: 'Calm',
+      notes: 'Relaxed evening with family calls.',
+      source: 'sample',
+      phoneApps: [
+        { appName: 'YouTube', category: 'Media', minutes: 74, opens: 8 },
+        { appName: 'WhatsApp', category: 'Communication', minutes: 55, opens: 20 },
+        { appName: 'Instagram', category: 'Media', minutes: 46, opens: 13 },
+        { appName: 'Chrome', category: 'Browser', minutes: 40, opens: 9 },
+      ],
+    },
+    {
+      date: makeDate(4),
+      sleepMinutes: 465,
+      bedtime: '23:05',
+      wakeTime: '06:50',
+      sleepQuality: 4,
+      phoneMinutes: 185,
+      unlocks: 47,
+      notifications: 79,
+      steps: 8230,
+      activeMinutes: 52,
+      focusMinutes: 75,
+      mood: 'Productive',
+      notes: 'Consistent bedtime routine.',
+      source: 'sample',
+      phoneApps: [
+        { appName: 'WhatsApp', category: 'Communication', minutes: 42, opens: 16 },
+        { appName: 'Chrome', category: 'Browser', minutes: 46, opens: 10 },
+        { appName: 'YouTube', category: 'Media', minutes: 51, opens: 6 },
+        { appName: 'Spotify', category: 'Media', minutes: 28, opens: 4 },
+        { appName: 'Instagram', category: 'Media', minutes: 18, opens: 5 },
+      ],
+    },
+  ];
+}
+
 async function handleApi(req, res, url) {
   const pathname = url.pathname;
   const method = req.method;
 
   if (pathname === '/api/health' && method === 'GET') {
     const stats = db.getStats(7);
+    const wbStats = db.getWellbeingStats(7);
     sendJson(res, 200, {
       ok: true,
       name: 'DayTracker Server',
-      version: '1.0.0',
+      version: '1.1.0',
       serverTime: new Date().toISOString(),
       authRequired: Boolean(SYNC_TOKEN),
       connectedClients: sseClients.size,
       totalDays: stats.totalDays,
       latestDate: stats.latestDate,
+      wellbeingDays: wbStats.totalDays,
+      latestWellbeingDate: wbStats.latestDate,
       apk: getApkInfo(),
     });
     return;
@@ -318,11 +453,175 @@ async function handleApi(req, res, url) {
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
     });
-    res.write(`event: connected\ndata: ${JSON.stringify({ serverTime: new Date().toISOString() })}\n\n`);
     sseClients.add(res);
-    req.on('close', () => sseClients.delete(res));
-    req.on('error', () => sseClients.delete(res));
+    res.write(
+      `event: connected\ndata: ${JSON.stringify({
+        serverTime: new Date().toISOString(),
+        connectedClients: sseClients.size,
+      })}\n\n`
+    );
+    broadcastPresence();
+    const cleanup = () => {
+      if (sseClients.delete(res)) broadcastPresence();
+    };
+    req.on('close', cleanup);
+    req.on('error', cleanup);
     return;
+  }
+
+  // Unified automated sync endpoint (flushes queued offline laptop + wellbeing updates)
+  if (pathname === '/api/sync' && method === 'POST') {
+    if (!requireWriteAuth(req, res)) return;
+    const body = await readJsonBody(req);
+    const laptopItems = Array.isArray(body.laptop) ? body.laptop : [];
+    const wellbeingItems = Array.isArray(body.wellbeing) ? body.wellbeing : [];
+
+    const appliedLaptop = [];
+    const appliedWellbeing = [];
+    const errors = [];
+
+    for (const item of laptopItems) {
+      try {
+        const saved = db.upsertDailyLog({
+          date: item.date,
+          entries: item.entries,
+          notes: item.notes || '',
+          source: item.source || 'manual',
+          mode: item.mode === 'merge' ? 'merge' : 'replace',
+        });
+        appliedLaptop.push(saved);
+      } catch (e) {
+        errors.push({ type: 'laptop', date: item?.date, error: e.message });
+      }
+    }
+
+    for (const item of wellbeingItems) {
+      try {
+        const saved = db.upsertWellbeingLog(item);
+        appliedWellbeing.push(saved);
+      } catch (e) {
+        errors.push({ type: 'wellbeing', date: item?.date, error: e.message });
+      }
+    }
+
+    const updatedAt = new Date().toISOString();
+    if (appliedLaptop.length > 0) {
+      broadcastEvent('usage-updated', {
+        dates: appliedLaptop.map((d) => d.date),
+        date: appliedLaptop[0].date,
+        count: appliedLaptop.length,
+        updatedAt,
+      });
+    }
+    if (appliedWellbeing.length > 0) {
+      broadcastEvent('wellbeing-updated', {
+        dates: appliedWellbeing.map((d) => d.date),
+        date: appliedWellbeing[0].date,
+        count: appliedWellbeing.length,
+        updatedAt,
+      });
+    }
+
+    sendJson(res, 200, {
+      ok: errors.length === 0 || appliedLaptop.length > 0 || appliedWellbeing.length > 0,
+      serverTime: updatedAt,
+      appliedLaptop: appliedLaptop.length,
+      appliedWellbeing: appliedWellbeing.length,
+      errors,
+      connectedClients: sseClients.size,
+      logs: db.listDailyLogs({ limit: 180 }),
+      stats: db.getStats(7),
+      wellbeing: db.listWellbeingLogs({ limit: 180 }),
+      wellbeingStats: db.getWellbeingStats(7),
+    });
+    return;
+  }
+
+  // Phone & Wellbeing endpoints
+  if (pathname === '/api/wellbeing/stats' && method === 'GET') {
+    const days = url.searchParams.get('days') || '7';
+    sendJson(res, 200, { ok: true, stats: db.getWellbeingStats(days) });
+    return;
+  }
+
+  if (pathname === '/api/wellbeing' && method === 'GET') {
+    const from = url.searchParams.get('from') || undefined;
+    const to = url.searchParams.get('to') || undefined;
+    const limit = url.searchParams.get('limit') || '180';
+    const logs = db.listWellbeingLogs({ from, to, limit });
+    sendJson(res, 200, { ok: true, count: logs.length, logs });
+    return;
+  }
+
+  if (pathname === '/api/wellbeing' && method === 'POST') {
+    if (!requireWriteAuth(req, res)) return;
+    const body = await readJsonBody(req);
+    const saved = db.upsertWellbeingLog(body);
+    broadcastEvent('wellbeing-updated', {
+      date: saved.date,
+      sleepMinutes: saved.sleepMinutes,
+      phoneMinutes: saved.phoneMinutes,
+      updatedAt: saved.updatedAt,
+    });
+    sendJson(res, 201, {
+      ok: true,
+      log: saved,
+      notifiedClients: sseClients.size,
+    });
+    return;
+  }
+
+  if (pathname === '/api/wellbeing/bulk' && method === 'POST') {
+    if (!requireWriteAuth(req, res)) return;
+    const body = await readJsonBody(req);
+    const days = Array.isArray(body.days) ? body.days : [];
+    if (days.length === 0) {
+      sendJson(res, 400, { ok: false, error: 'Expected non-empty "days" array.' });
+      return;
+    }
+    const mode = body.mode === 'merge' ? 'merge' : 'replace';
+    const source = body.source || 'wellbeing';
+    const saved = days.map((d) =>
+      db.upsertWellbeingLog({ ...d, mode: d.mode || mode, source: d.source || source })
+    );
+    broadcastEvent('wellbeing-updated', {
+      dates: saved.map((d) => d.date),
+      date: saved[0]?.date,
+      count: saved.length,
+      updatedAt: new Date().toISOString(),
+    });
+    sendJson(res, 201, {
+      ok: true,
+      count: saved.length,
+      logs: saved,
+      notifiedClients: sseClients.size,
+    });
+    return;
+  }
+
+  const singleWellbeingMatch = pathname.match(/^\/api\/wellbeing\/(\d{4}-\d{2}-\d{2})$/);
+  if (singleWellbeingMatch) {
+    const date = singleWellbeingMatch[1];
+    if (method === 'GET') {
+      const log = db.getWellbeingLog(date);
+      if (!log) {
+        sendJson(res, 404, { ok: false, error: `No wellbeing data recorded for ${date}.` });
+        return;
+      }
+      sendJson(res, 200, { ok: true, log });
+      return;
+    }
+    if (method === 'DELETE') {
+      if (!requireWriteAuth(req, res)) return;
+      const deleted = db.deleteWellbeingLog(date);
+      if (!deleted) {
+        sendJson(res, 404, { ok: false, error: `No wellbeing data recorded for ${date}.` });
+        return;
+      }
+      broadcastEvent('wellbeing-deleted', { date, updatedAt: new Date().toISOString() });
+      sendJson(res, 200, { ok: true, deletedDate: date, notifiedClients: sseClients.size });
+      return;
+    }
   }
 
   if (pathname === '/api/download-info' && method === 'GET') {
@@ -413,7 +712,7 @@ async function handleApi(req, res, url) {
   if (pathname === '/api/sample-seed' && method === 'POST') {
     if (!requireWriteAuth(req, res)) return;
     const samples = buildSampleLogs();
-    const saved = samples.map((day) =>
+    const savedLaptop = samples.map((day) =>
       db.upsertDailyLog({
         date: day.date,
         entries: day.entries,
@@ -422,14 +721,25 @@ async function handleApi(req, res, url) {
         mode: 'replace',
       })
     );
+    const wbSamples = buildSampleWellbeing();
+    const savedWellbeing = wbSamples.map((day) =>
+      db.upsertWellbeingLog({ ...day, source: 'sample', mode: 'replace' })
+    );
+    const nowIso = new Date().toISOString();
     broadcastEvent('usage-updated', {
-      dates: saved.map((d) => d.date),
-      count: saved.length,
-      updatedAt: new Date().toISOString(),
+      dates: savedLaptop.map((d) => d.date),
+      count: savedLaptop.length,
+      updatedAt: nowIso,
+    });
+    broadcastEvent('wellbeing-updated', {
+      dates: savedWellbeing.map((d) => d.date),
+      count: savedWellbeing.length,
+      updatedAt: nowIso,
     });
     sendJson(res, 201, {
       ok: true,
-      count: saved.length,
+      count: savedLaptop.length,
+      wellbeingCount: savedWellbeing.length,
       notifiedClients: sseClients.size,
     });
     return;
@@ -437,23 +747,36 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/export' && method === 'GET') {
     const format = (url.searchParams.get('format') || 'json').toLowerCase();
-    const logs = db.listDailyLogs({ limit: 1000 });
+    const scope = (url.searchParams.get('scope') || 'all').toLowerCase();
+    const logs = scope === 'wellbeing' ? [] : db.listDailyLogs({ limit: 1000 });
+    const wellbeing = scope === 'laptop' ? [] : db.listWellbeingLogs({ limit: 1000 });
     const stamp = new Date().toISOString().slice(0, 10);
     if (format === 'csv') {
-      const csv = db.toCsv(logs);
+      const csv = scope === 'wellbeing' ? db.wellbeingToCsv(wellbeing) : db.toCsv(logs);
+      const fname = scope === 'wellbeing'
+        ? `daytracker-wellbeing-${stamp}.csv`
+        : `daytracker-export-${stamp}.csv`;
       res.writeHead(200, {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="daytracker-export-${stamp}.csv"`,
+        'Content-Disposition': `attachment; filename="${fname}"`,
         'Cache-Control': 'no-store',
         'Content-Length': Buffer.byteLength(csv),
       });
       res.end(csv);
       return;
     }
-    const json = JSON.stringify({ exportedAt: new Date().toISOString(), count: logs.length, days: logs }, null, 2);
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      scope,
+      laptopCount: logs.length,
+      wellbeingCount: wellbeing.length,
+      days: logs,
+      wellbeing,
+    };
+    const json = JSON.stringify(payload, null, 2);
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="daytracker-export-${stamp}.json"`,
+      'Content-Disposition': `attachment; filename="daytracker-${scope}-${stamp}.json"`,
       'Cache-Control': 'no-store',
       'Content-Length': Buffer.byteLength(json),
     });

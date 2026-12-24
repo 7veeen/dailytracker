@@ -28,19 +28,20 @@
     <div id="standalone-upload-root"></div>
 
     <div class="card" style="margin-top:16px;">
-      <h3 class="card-title" style="margin-bottom:8px;">CSV Format Tips</h3>
+      <h3 class="card-title" style="margin-bottom:8px;">CSV / JSON Format &amp; Auto-Sync Tips</h3>
       <p class="hint" style="margin:0 0 8px;">
-        Upload any CSV file with columns like <span class="code-pill">date,app_name,category,minutes,note</span>.
-        Multiple days in one CSV are supported automatically! Duration also accepts <span class="code-pill">1h 30m</span>,
-        <span class="code-pill">01:30</span>, or an <span class="code-pill">hours</span> column.
+        <strong>Phone &amp; Wellbeing CSV:</strong> <span class="code-pill">date,sleep_minutes,bedtime,wake_time,sleep_quality,phone_minutes,unlocks,notifications,steps,active_minutes,focus_minutes,mood,notes</span>
+      </p>
+      <p class="hint" style="margin:0 0 8px;">
+        <strong>Laptop CSV:</strong> <span class="code-pill">date,app_name,category,minutes,note,daily_notes</span>
       </p>
       <p class="hint" style="margin:0;">
-        If your server uses a <span class="code-pill">SYNC_TOKEN</span>, enter it once on the main app's
-        <strong>Settings</strong> tab and this page will automatically use it.
+        If you lose connection, entries save to the local <strong>Auto-Sync queue</strong> and upload automatically as soon as the server and webpage are online again.
       </p>
     </div>
   </div>
 
+  <script src="/sync.js"></script>
   <script src="/upload.js"></script>
   <script>
     (function () {
@@ -49,7 +50,8 @@
         ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
         : savedTheme;
       document.documentElement.setAttribute('data-theme', resolved);
-      window.DayTrackerUpload.mount(document.getElementById('standalone-upload-root'));
+      if (window.DayTrackerSync) window.DayTrackerSync.startAutoSync();
+      window.DayTrackerUpload.mount(document.getElementById('standalone-upload-root'), { initialDomain: 'wellbeing' });
     })();
   </script>
 </body>

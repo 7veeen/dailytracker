@@ -1,12 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'daytracker-shell-v1';
+const CACHE_NAME = 'daytracker-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/upload.html',
   '/download.html',
   '/styles.css',
+  '/sync.js',
   '/app.js',
   '/upload.js',
   '/manifest.json',
